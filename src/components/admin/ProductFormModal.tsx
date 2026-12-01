@@ -192,9 +192,8 @@ export default function ProductFormModal({
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="e.g. Aashirvaad Superior MP Sharbati Atta"
-                className={`w-full px-3 py-2 rounded-lg bg-white border text-xs text-charcoal placeholder:text-charcoal-light focus:outline-none focus:ring-2 focus:ring-leaf ${
-                  errors.name ? "border-rose-400 bg-rose-50/20" : "border-borderNeutral"
-                }`}
+                className={`w-full px-3 py-2 rounded-lg bg-white border text-xs text-charcoal placeholder:text-charcoal-light focus:outline-none focus:ring-2 focus:ring-leaf ${errors.name ? "border-rose-400 bg-rose-50/20" : "border-borderNeutral"
+                  }`}
               />
               {errors.name && <p className="text-[11px] text-rose-600 font-medium">{errors.name}</p>}
             </div>
@@ -222,9 +221,8 @@ export default function ProductFormModal({
                 value={formData.sku}
                 onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
                 placeholder="AKDM-ATT-001"
-                className={`w-full px-3 py-2 rounded-lg bg-white border font-mono text-xs text-charcoal uppercase focus:outline-none focus:ring-2 focus:ring-leaf ${
-                  errors.sku ? "border-rose-400 bg-rose-50/20" : "border-borderNeutral"
-                }`}
+                className={`w-full px-3 py-2 rounded-lg bg-white border font-mono text-xs text-charcoal uppercase focus:outline-none focus:ring-2 focus:ring-leaf ${errors.sku ? "border-rose-400 bg-rose-50/20" : "border-borderNeutral"
+                  }`}
               />
               {errors.sku && <p className="text-[11px] text-rose-600 font-medium">{errors.sku}</p>}
             </div>
@@ -273,9 +271,8 @@ export default function ProductFormModal({
                   value={formData.sellingPrice}
                   onChange={(e) => setFormData({ ...formData, sellingPrice: e.target.value })}
                   placeholder="245"
-                  className={`w-full pl-7 pr-3 py-2 rounded-lg bg-white border text-xs text-charcoal font-bold focus:outline-none focus:ring-2 focus:ring-leaf ${
-                    errors.sellingPrice ? "border-rose-400 bg-rose-50/20" : "border-borderNeutral"
-                  }`}
+                  className={`w-full pl-7 pr-3 py-2 rounded-lg bg-white border text-xs text-charcoal font-bold focus:outline-none focus:ring-2 focus:ring-leaf ${errors.sellingPrice ? "border-rose-400 bg-rose-50/20" : "border-borderNeutral"
+                    }`}
                 />
               </div>
               {errors.sellingPrice && (
@@ -294,9 +291,8 @@ export default function ProductFormModal({
                   value={formData.mrp}
                   onChange={(e) => setFormData({ ...formData, mrp: e.target.value })}
                   placeholder="285"
-                  className={`w-full pl-7 pr-3 py-2 rounded-lg bg-white border text-xs text-charcoal focus:outline-none focus:ring-2 focus:ring-leaf ${
-                    errors.mrp ? "border-rose-400 bg-rose-50/20" : "border-borderNeutral"
-                  }`}
+                  className={`w-full pl-7 pr-3 py-2 rounded-lg bg-white border text-xs text-charcoal focus:outline-none focus:ring-2 focus:ring-leaf ${errors.mrp ? "border-rose-400 bg-rose-50/20" : "border-borderNeutral"
+                    }`}
                 />
               </div>
               {errors.mrp && <p className="text-[11px] text-rose-600 font-medium">{errors.mrp}</p>}
@@ -312,9 +308,8 @@ export default function ProductFormModal({
                 min="0"
                 value={formData.stock}
                 onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
-                className={`w-full px-3 py-2 rounded-lg bg-white border text-xs text-charcoal font-semibold focus:outline-none focus:ring-2 focus:ring-leaf ${
-                  errors.stock ? "border-rose-400" : "border-borderNeutral"
-                }`}
+                className={`w-full px-3 py-2 rounded-lg bg-white border text-xs text-charcoal font-semibold focus:outline-none focus:ring-2 focus:ring-leaf ${errors.stock ? "border-rose-400" : "border-borderNeutral"
+                  }`}
               />
               {errors.stock && <p className="text-[11px] text-rose-600 font-medium">{errors.stock}</p>}
             </div>
@@ -368,11 +363,10 @@ export default function ProductFormModal({
                       key={preset.label}
                       type="button"
                       onClick={() => setFormData({ ...formData, image: preset.url })}
-                      className={`px-2 py-1 rounded text-[10px] font-semibold whitespace-nowrap transition border ${
-                        isSelected
-                          ? "bg-leaf text-white border-leaf"
-                          : "bg-cream text-charcoal border-borderNeutral hover:bg-cream-200"
-                      }`}
+                      className={`px-2 py-1 rounded text-[10px] font-semibold whitespace-nowrap transition border ${isSelected
+                        ? "bg-leaf text-white border-leaf"
+                        : "bg-cream text-charcoal border-borderNeutral hover:bg-cream-200"
+                        }`}
                     >
                       {preset.label}
                     </button>
