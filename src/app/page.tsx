@@ -148,7 +148,7 @@ export default function HomePage() {
           }}
         />
 
-        {/* 8. Promotional Banner */}
+        {/* 8. Promotional Banne */}
         <PromotionalBanner />
       </main>
 
