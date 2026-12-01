@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
+import { LoyaltyProvider } from "@/context/LoyaltyContext";
 
 export const metadata: Metadata = {
   title: "AKDM Supermarket | Everyday Groceries & Fresh Essentials",
@@ -17,11 +18,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen bg-white text-charcoal antialiased flex flex-col">
-        <CartProvider>
-          <WishlistProvider>
-            {children}
-          </WishlistProvider>
-        </CartProvider>
+        <LoyaltyProvider>
+          <CartProvider>
+            <WishlistProvider>
+              {children}
+            </WishlistProvider>
+          </CartProvider>
+        </LoyaltyProvider>
       </body>
     </html>
   );

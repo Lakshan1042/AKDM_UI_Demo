@@ -4,9 +4,10 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { useLoyalty } from "@/context/LoyaltyContext";
 import { AdminOrder } from "@/types/admin";
 import { ADMIN_ORDERS } from "@/data/adminMockOrders";
-import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, ShieldCheck, CheckCircle2, ExternalLink } from "lucide-react";
+import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, ShieldCheck, CheckCircle2, ExternalLink, Coins } from "lucide-react";
 
 export default function CartDrawer() {
   const {
@@ -21,20 +22,29 @@ export default function CartDrawer() {
     totalItems,
   } = useCart();
 
+  const { points, recordCheckoutPoints } = useLoyalty();
+
   const [checkoutComplete, setCheckoutComplete] = useState(false);
   const [placedOrderId, setPlacedOrderId] = useState<string>("");
   const [placedGrandTotal, setPlacedGrandTotal] = useState<number>(0);
+  const [earnedPointsOnOrder, setEarnedPointsOnOrder] = useState<number>(0);
+  const [useLoyaltyDiscount, setUseLoyaltyDiscount] = useState(false);
 
   const deliveryThreshold = 499;
   const isFreeDelivery = subtotal >= deliveryThreshold;
   const deliveryFee = subtotal === 0 ? 0 : isFreeDelivery ? 0 : 35;
-  const grandTotal = subtotal + deliveryFee;
+  const maxRedeemablePoints = Math.min(points, Math.floor(subtotal * 0.5));
+  const loyaltyDiscount = useLoyaltyDiscount ? maxRedeemablePoints : 0;
+  const grandTotal = Math.max(0, subtotal + deliveryFee - loyaltyDiscount);
   const remainingForFreeDelivery = Math.max(0, deliveryThreshold - subtotal);
 
   const handleProceedToCheckout = () => {
     const orderId = `#AKDM-${Math.floor(10000 + Math.random() * 90000)}`;
     setPlacedOrderId(orderId);
     setPlacedGrandTotal(grandTotal);
+
+    const loyaltyRes = recordCheckoutPoints(orderId, grandTotal, loyaltyDiscount);
+    setEarnedPointsOnOrder(loyaltyRes.earnedPoints);
 
     try {
       const saved = localStorage.getItem("akdm_admin_orders");
@@ -59,13 +69,15 @@ export default function CartDrawer() {
         })),
         subtotal: subtotal,
         deliveryFee: deliveryFee,
-        discount: totalSavings > 0 ? totalSavings : 0,
+        discount: (totalSavings > 0 ? totalSavings : 0) + loyaltyDiscount,
         totalAmount: grandTotal,
         paymentMethod: "UPI",
         paymentStatus: "Paid",
         status: "Pending",
         deliverySlot: "Express (Within 2 Hours)",
-        notes: "Placed via storefront checkout demo",
+        notes: loyaltyDiscount > 0
+          ? `Placed via storefront checkout demo (${loyaltyDiscount} loyalty pts redeemed)`
+          : "Placed via storefront checkout demo",
       };
 
       localStorage.setItem("akdm_admin_orders", JSON.stringify([newOrder, ...currentOrders]));
@@ -74,6 +86,7 @@ export default function CartDrawer() {
       console.error(e);
     }
 
+    setUseLoyaltyDiscount(false);
     clearCart();
     setCheckoutComplete(true);
   };
@@ -131,6 +144,12 @@ export default function CartDrawer() {
                 <div><span className="font-semibold text-charcoal-muted">Total Paid:</span> <strong className="text-charcoal">₹{placedGrandTotal}</strong> (UPI • Verified)</div>
                 <div><span className="font-semibold text-charcoal-muted">Delivery Address:</span> Anna Nagar, Chennai - 600040</div>
                 <div><span className="font-semibold text-charcoal-muted">Status:</span> <span className="bg-promo-light text-promo border border-promo-border font-bold text-[10px] px-1.5 py-0.2 rounded">Pending Fulfillment</span></div>
+                {earnedPointsOnOrder > 0 && (
+                  <div className="pt-1.5 mt-1.5 border-t border-borderNeutral flex items-center gap-1.5 text-leaf-700 font-bold">
+                    <Coins className="w-3.5 h-3.5 text-promo shrink-0" />
+                    <span>Earned +{earnedPointsOnOrder} Loyalty Points! (Balance: {points} pts)</span>
+                  </div>
+                )}
               </div>
 
               <div className="w-full space-y-2">
@@ -275,6 +294,29 @@ export default function CartDrawer() {
                   </div>
                 )}
 
+                {maxRedeemablePoints > 0 && (
+                  <label className="flex items-center justify-between bg-white border border-borderNeutral rounded-lg px-3 py-2 text-xs cursor-pointer hover:border-leaf transition">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={useLoyaltyDiscount}
+                        onChange={(e) => setUseLoyaltyDiscount(e.target.checked)}
+                        className="accent-leaf rounded cursor-pointer"
+                      />
+                      <div>
+                        <span className="font-semibold text-charcoal flex items-center gap-1">
+                          <Coins className="w-3.5 h-3.5 text-promo" />
+                          <span>Redeem Loyalty Points</span>
+                        </span>
+                        <span className="text-[10px] text-charcoal-muted block">
+                          Use {maxRedeemablePoints} of {points} pts (save ₹{maxRedeemablePoints})
+                        </span>
+                      </div>
+                    </div>
+                    <span className="font-bold text-leaf-700">-₹{maxRedeemablePoints}</span>
+                  </label>
+                )}
+
                 <div className="space-y-1.5 text-xs text-charcoal-muted">
                   <div className="flex justify-between">
                     <span>Subtotal ({totalItems} items)</span>
@@ -294,6 +336,12 @@ export default function CartDrawer() {
                     <span>Handling & Packaging</span>
                     <span className="text-leaf-700 font-semibold">FREE</span>
                   </div>
+                  {loyaltyDiscount > 0 && (
+                    <div className="flex justify-between text-leaf-700 font-medium">
+                      <span>Loyalty Points Discount</span>
+                      <span>-₹{loyaltyDiscount}</span>
+                    </div>
+                  )}
                   <div className="border-t border-borderNeutral pt-2 flex justify-between text-sm font-bold text-charcoal">
                     <span>Grand Total</span>
                     <span>₹{grandTotal}</span>

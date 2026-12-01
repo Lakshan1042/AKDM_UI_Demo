@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Search, User, Heart, ShoppingCart, Store, X, MapPin, ChevronDown, LayoutDashboard } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
+import { useLoyalty } from "@/context/LoyaltyContext";
 import AccountModal from "./AccountModal";
 import WishlistDrawer from "./WishlistDrawer";
 
@@ -21,6 +22,7 @@ export default function MainHeader({
 }: MainHeaderProps) {
   const { totalItems, subtotal, setIsCartOpen } = useCart();
   const { wishlistCount } = useWishlist();
+  const { points } = useLoyalty();
 
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
@@ -112,7 +114,10 @@ export default function MainHeader({
                 <div className="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-charcoal-muted border border-borderNeutral hover:border-leaf-400">
                   <User className="w-4 h-4" />
                 </div>
-                <span className="hidden md:inline text-charcoal font-medium">Rajesh</span>
+                <div className="hidden md:flex flex-col text-left leading-tight">
+                  <span className="text-charcoal font-semibold">Rajesh</span>
+                  <span className="text-[10px] text-leaf-700 font-bold">{points} pts</span>
+                </div>
               </button>
 
               {/* Wishlist */}
