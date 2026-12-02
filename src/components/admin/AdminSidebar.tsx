@@ -5,16 +5,17 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAdminProducts } from "@/hooks/useAdminProducts";
 import { useAdminOrders } from "@/hooks/useAdminOrders";
+import { useAdminCustomers } from "@/hooks/useAdminCustomers";
 import {
   LayoutDashboard,
   Package,
   Boxes,
   ClipboardList,
+  Users,
+  Settings,
   Store,
   ArrowLeft,
   X,
-  ShieldCheck,
-  UserCheck
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -34,9 +35,11 @@ export default function AdminSidebar({
   const router = useRouter();
   const { products } = useAdminProducts();
   const { orders } = useAdminOrders();
+  const { customers } = useAdminCustomers();
 
   const lowStockCount = products.filter((p) => p.stock > 0 && p.stock <= p.minStock).length;
   const pendingOrdersCount = orders.filter((o) => o.status === "Pending").length;
+  const eligibleRewardsCount = customers.filter((c) => c.isEligibleForReward && !c.claim).length;
 
   const navItems = [
     {
@@ -71,33 +74,29 @@ export default function AdminSidebar({
       badgeColor: "bg-leaf-100 text-leaf-800 border border-leaf-200 font-bold",
       disabled: false,
     },
+    {
+      id: "customers",
+      name: "Customer Details",
+      icon: Users,
+      badge: eligibleRewardsCount > 0 ? `${eligibleRewardsCount} Eligible` : null,
+      badgeColor: "bg-green-100 text-green-800 border border-green-200 font-bold",
+      disabled: false,
+    },
   ];
 
   const handleNavClick = (id: string) => {
-    if (id === "dashboard") {
-      if (pathname !== "/admin") {
-        router.push("/admin");
-      } else if (onSelectTab) {
-        onSelectTab("dashboard");
-      }
-    } else if (id === "products") {
-      if (pathname !== "/admin/products") {
-        router.push("/admin/products");
-      } else if (onSelectTab) {
-        onSelectTab("products");
-      }
-    } else if (id === "inventory") {
-      if (pathname !== "/admin/inventory") {
-        router.push("/admin/inventory");
-      } else if (onSelectTab) {
-        onSelectTab("inventory");
-      }
-    } else if (id === "orders") {
-      if (pathname !== "/admin/orders") {
-        router.push("/admin/orders");
-      } else if (onSelectTab) {
-        onSelectTab("orders");
-      }
+    const routeMap: Record<string, string> = {
+      dashboard: "/admin",
+      products: "/admin/products",
+      inventory: "/admin/inventory",
+      orders: "/admin/orders",
+      customers: "/admin/customers",
+      settings: "/admin/settings",
+    };
+
+    const targetRoute = routeMap[id];
+    if (targetRoute && pathname !== targetRoute) {
+      router.push(targetRoute);
     } else if (onSelectTab) {
       onSelectTab(id);
     }
@@ -168,8 +167,9 @@ export default function AdminSidebar({
               (item.id === "products" && (pathname === "/admin/products" || activeTab === "products")) ||
               (item.id === "inventory" && (pathname === "/admin/inventory" || activeTab === "inventory")) ||
               (item.id === "orders" && (pathname === "/admin/orders" || activeTab === "orders")) ||
+              (item.id === "customers" && (pathname === "/admin/customers" || activeTab === "customers")) ||
               (item.id === "dashboard" && pathname === "/admin" && activeTab === "dashboard") ||
-              (item.id !== "products" && item.id !== "inventory" && item.id !== "orders" && item.id !== "dashboard" && activeTab === item.id);
+              (item.id !== "products" && item.id !== "inventory" && item.id !== "orders" && item.id !== "customers" && item.id !== "dashboard" && activeTab === item.id);
             return (
               <button
                 key={item.id}
@@ -200,6 +200,27 @@ export default function AdminSidebar({
 
         {/* Role Switcher & Bottom Section */}
         <div className="p-3 border-t border-borderNeutral bg-cream-50 space-y-2">
+          {/* Settings */}
+          <button
+            onClick={() => handleNavClick("settings")}
+            className={`flex items-center justify-between w-full px-3 py-2.5 rounded-lg border transition text-xs font-bold shadow-sm ${
+              pathname === "/admin/settings" || activeTab === "settings"
+                ? "bg-leaf text-white border-leaf"
+                : "bg-white border-borderNeutral text-charcoal hover:border-leaf hover:bg-leaf-50/50"
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              <Settings
+                className={`w-4 h-4 ${
+                  pathname === "/admin/settings" || activeTab === "settings"
+                    ? "text-white"
+                    : "text-leaf-600"
+                }`}
+              />
+              <span>Settings</span>
+            </div>
+          </button>
+
           {/* Quick Switch to Customer Store */}
           <Link
             href="/"

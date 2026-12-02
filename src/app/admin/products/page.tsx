@@ -19,6 +19,8 @@ export default function AdminProductsPage() {
       router.push("/admin/inventory");
     } else if (tab === "orders") {
       router.push("/admin/orders");
+    } else if (tab === "customers") {
+      router.push("/admin/customers");
     }
   };
 

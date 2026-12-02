@@ -12,6 +12,8 @@ import OrderActivitySummary from "@/components/admin/OrderActivitySummary";
 import ProductManagement from "@/components/admin/ProductManagement";
 import InventoryManagement from "@/components/admin/InventoryManagement";
 import OrderManagement from "@/components/admin/OrderManagement";
+import CustomerDetails from "@/components/admin/CustomerDetails";
+import StoreSettings from "@/components/admin/StoreSettings";
 import { ArrowLeft, Clock } from "lucide-react";
 
 export default function AdminPage() {
@@ -26,6 +28,10 @@ export default function AdminPage() {
         return "Inventory & Stock Levels";
       case "orders":
         return "Orders";
+      case "customers":
+        return "Customer Details";
+      case "settings":
+        return "Settings";
       default:
         return "Supermarket Dashboard";
     }
@@ -39,6 +45,10 @@ export default function AdminPage() {
         return "Monitor real-time stock balances, manage low-inventory thresholds & record stock movements.";
       case "orders":
         return "Manage customer orders and fulfillment.";
+      case "customers":
+        return "Track customer order frequency, total purchase spend, and ₹300 product reward eligibility.";
+      case "settings":
+        return "Configure store profile, delivery rules, rewards, and payment options.";
       default:
         return "Live overview of today's store performance, orders and inventory alerts.";
     }
@@ -103,6 +113,10 @@ export default function AdminPage() {
           ) : activeTab === "orders" ? (
             /* Phase 2D Orders Management Module */
             <OrderManagement />
+          ) : activeTab === "customers" ? (
+            <CustomerDetails />
+          ) : activeTab === "settings" ? (
+            <StoreSettings />
           ) : (
             /* Fallback */
             <div className="bg-white rounded-xl border border-borderNeutral p-8 sm:p-12 text-center max-w-xl mx-auto my-8 shadow-sm">
