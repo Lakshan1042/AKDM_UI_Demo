@@ -27,14 +27,14 @@ export default function RecentOrdersTable() {
         );
       case "Out for Delivery":
         return (
-          <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+          <span className="inline-flex items-center gap-1 bg-[#f3e8df] text-[#6b3e26] border border-[#d9bfa9] text-[10px] font-bold px-2 py-0.5 rounded-full">
             <Truck className="w-3 h-3" />
             <span>Out for Delivery</span>
           </span>
         );
       case "Delivered":
         return (
-          <span className="inline-flex items-center gap-1 bg-leaf-100 text-leaf-800 border border-leaf-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+          <span className="inline-flex items-center gap-1 bg-green-100 text-green-800 border border-green-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
             <CheckCircle2 className="w-3 h-3" />
             <span>Delivered</span>
           </span>

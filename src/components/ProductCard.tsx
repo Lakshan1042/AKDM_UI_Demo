@@ -24,11 +24,11 @@ export default function ProductCard({ product }: ProductCardProps) {
     : 0;
 
   return (
-    <div className="bg-white rounded-lg border border-borderNeutral hover:border-leaf hover:shadow-md transition duration-200 flex flex-col h-full overflow-hidden relative group">
+    <div className="bg-white rounded-lg border border-borderNeutral hover:shadow-md transition duration-200 flex flex-col h-full overflow-hidden relative group">
       {/* Top badges & Wishlist */}
       <div className="absolute top-2 left-2 right-2 flex items-center justify-between z-10 pointer-events-none">
         {product.discountPercentage && product.discountPercentage > 0 ? (
-          <span className="bg-promo text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">
+          <span className="bg-green-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">
             {product.discountPercentage}% OFF
           </span>
         ) : product.badge ? (
@@ -80,8 +80,8 @@ export default function ProductCard({ product }: ProductCardProps) {
           <div className="flex items-center justify-between text-[11px] text-charcoal-light mb-1">
             <span className="font-medium text-leaf-700">{product.brand}</span>
             {product.rating && (
-              <span className="flex items-center gap-0.5 text-charcoal font-semibold bg-cream px-1.5 py-0.5 rounded text-[10px] border border-borderNeutral">
-                <Star className="w-2.5 h-2.5 fill-promo text-promo" />
+              <span className="flex items-center gap-0.5 text-green-800 font-semibold bg-green-100 px-1.5 py-0.5 rounded text-[10px] border border-green-200">
+                <Star className="w-2.5 h-2.5 fill-green-600 text-green-600" />
                 {product.rating}
               </span>
             )}

@@ -139,13 +139,13 @@ export default function MainHeader({
               {/* Shopping Cart button */}
               <button
                 onClick={() => setIsCartOpen(true)}
-                className="flex items-center gap-2 bg-leaf hover:bg-leaf-600 text-white px-3 sm:px-4 py-2 rounded-lg shadow-sm transition active:scale-95"
+                className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-3 sm:px-4 py-2 rounded-lg shadow-sm transition active:scale-95"
                 aria-label="Shopping Cart"
               >
                 <div className="relative">
                   <ShoppingCart className="w-4 h-4 text-white" />
                   {totalItems > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-promo text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow">
+                    <span className="absolute -top-2 -right-2 bg-white text-orange-600 text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow">
                       {totalItems}
                     </span>
                   )}

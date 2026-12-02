@@ -431,14 +431,14 @@ export default function ProductManagement() {
                             onClick={() => handleToggleStatus(product.id)}
                             className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border transition active:scale-95 cursor-pointer ${
                               product.status === "Active"
-                                ? "bg-leaf-100 text-leaf-800 border-leaf-200 hover:bg-leaf-200"
-                                : "bg-cream text-charcoal-muted border-borderNeutral hover:bg-cream-200"
+                                ? "bg-green-100 text-green-800 border-green-200 hover:bg-green-200"
+                                : "bg-red-100 text-red-800 border-red-200 hover:bg-red-200"
                             }`}
                             title="Click to toggle Active / Inactive"
                           >
                             <span
                               className={`w-1.5 h-1.5 rounded-full ${
-                                product.status === "Active" ? "bg-leaf" : "bg-charcoal-light"
+                                product.status === "Active" ? "bg-green-600" : "bg-red-600"
                               }`}
                             />
                             <span>{product.status}</span>
@@ -501,8 +501,8 @@ export default function ProductManagement() {
                             onClick={() => handleToggleStatus(product.id)}
                             className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                               product.status === "Active"
-                                ? "bg-leaf-100 text-leaf-800 border-leaf-200"
-                                : "bg-cream text-charcoal-muted border-borderNeutral"
+                                ? "bg-green-100 text-green-800 border-green-200 hover:bg-green-200"
+                                : "bg-red-100 text-red-800 border-red-200 hover:bg-red-200"
                             }`}
                           >
                             {product.status}

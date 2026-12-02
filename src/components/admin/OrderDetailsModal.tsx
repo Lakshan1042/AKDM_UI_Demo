@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { AdminOrder, AdminOrderStatus } from "@/types/admin";
+import { getAdminOrderStatusBadge, getPaymentStatusBadge } from "./orderStatusStyles";
 import {
   X,
   Package,
@@ -69,26 +70,6 @@ export default function OrderDetailsModal({
 
   const nextStatus = getNextStatus();
 
-  // Status badge styling helper
-  const getStatusBadge = (status: AdminOrderStatus) => {
-    switch (status) {
-      case "Delivered":
-        return "bg-leaf-100 text-leaf-800 border-leaf-200";
-      case "Out for Delivery":
-        return "bg-amber-100 text-amber-800 border-amber-200";
-      case "Processing":
-        return "bg-blue-50 text-blue-700 border-blue-200";
-      case "Confirmed":
-        return "bg-cream text-charcoal border-borderNeutral";
-      case "Pending":
-        return "bg-promo-light text-promo border-promo-border";
-      case "Cancelled":
-        return "bg-rose-50 text-rose-700 border-rose-200";
-      default:
-        return "bg-cream text-charcoal border-borderNeutral";
-    }
-  };
-
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-3 sm:p-4">
       {/* Backdrop */}
@@ -108,7 +89,7 @@ export default function OrderDetailsModal({
                   {order.id}
                 </h3>
                 <span
-                  className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${getStatusBadge(
+                  className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${getAdminOrderStatusBadge(
                     order.status
                   )}`}
                 >
@@ -181,8 +162,8 @@ export default function OrderDetailsModal({
             )}
 
             {order.status === "Delivered" && (
-              <span className="inline-flex items-center gap-1 text-leaf-800 font-bold bg-leaf-100 border border-leaf-200 px-3 py-1.5 rounded-lg text-xs">
-                <CheckCircle2 className="w-3.5 h-3.5 text-leaf" />
+              <span className="inline-flex items-center gap-1 text-green-800 font-bold bg-green-100 border border-green-200 px-3 py-1.5 rounded-lg text-xs">
+                <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
                 <span>Fulfillment Completed</span>
               </span>
             )}
@@ -350,11 +331,10 @@ export default function OrderDetailsModal({
                   </div>
 
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                      order.paymentStatus === "Paid"
-                        ? "bg-leaf-100 text-leaf-800 border-leaf-200"
-                        : "bg-promo-light text-promo border-promo-border"
-                    }`}
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${getPaymentStatusBadge(
+                      order.paymentStatus,
+                      true
+                    )}`}
                   >
                     Payment: {order.paymentStatus}
                   </span>

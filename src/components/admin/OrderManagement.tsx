@@ -5,6 +5,7 @@ import { AdminOrder, AdminOrderStatus } from "@/types/admin";
 import { useAdminOrders } from "@/hooks/useAdminOrders";
 import OrderDetailsModal from "./OrderDetailsModal";
 import OrderCancelModal from "./OrderCancelModal";
+import { getAdminOrderStatusBadge, getPaymentStatusBadge } from "./orderStatusStyles";
 import {
   ClipboardList,
   Search,
@@ -150,26 +151,6 @@ export default function OrderManagement() {
     setSortBy("newest");
   };
 
-  // Helper for status badge styling
-  const getStatusBadge = (status: AdminOrderStatus) => {
-    switch (status) {
-      case "Delivered":
-        return "bg-leaf-100 text-leaf-800 border-leaf-200";
-      case "Out for Delivery":
-        return "bg-amber-100 text-amber-800 border-amber-200";
-      case "Processing":
-        return "bg-blue-50 text-blue-700 border-blue-200";
-      case "Confirmed":
-        return "bg-cream text-charcoal border-borderNeutral";
-      case "Pending":
-        return "bg-promo-light text-promo border-promo-border";
-      case "Cancelled":
-        return "bg-rose-50 text-rose-700 border-rose-200";
-      default:
-        return "bg-cream text-charcoal border-borderNeutral";
-    }
-  };
-
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Toast Notification */}
@@ -230,24 +211,24 @@ export default function OrderManagement() {
         {/* Card 3: Processing / Packing */}
         <div className="bg-white rounded-xl border border-borderNeutral p-3.5 sm:p-4 shadow-xs">
           <div className="flex items-center justify-between text-charcoal-muted mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700">Processing</span>
-            <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-yellow-700">Processing</span>
+            <div className="w-7 h-7 rounded-lg bg-yellow-100 text-yellow-800 border border-yellow-300 flex items-center justify-center">
               <Package className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-xl sm:text-2xl font-black text-blue-700">{summary.processing}</div>
+          <div className="text-xl sm:text-2xl font-black text-yellow-700">{summary.processing}</div>
           <div className="text-[10px] text-charcoal-muted mt-0.5">Packing &amp; in-transit</div>
         </div>
 
         {/* Card 4: Delivered */}
         <div className="bg-white rounded-xl border border-borderNeutral p-3.5 sm:p-4 shadow-xs">
           <div className="flex items-center justify-between text-charcoal-muted mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-leaf-800">Delivered</span>
-            <div className="w-7 h-7 rounded-lg bg-leaf-100 text-leaf-800 border border-leaf-200 flex items-center justify-center">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-green-800">Delivered</span>
+            <div className="w-7 h-7 rounded-lg bg-green-100 text-green-800 border border-green-200 flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-xl sm:text-2xl font-black text-leaf-800">{summary.delivered}</div>
+          <div className="text-xl sm:text-2xl font-black text-green-800">{summary.delivered}</div>
           <div className="text-[10px] text-charcoal-muted mt-0.5">Completed deliveries</div>
         </div>
 
@@ -462,11 +443,9 @@ export default function OrderManagement() {
                             {order.paymentMethod}
                           </div>
                           <span
-                            className={`inline-block text-[10px] font-bold px-1.5 py-0.2 rounded ${
-                              order.paymentStatus === "Paid"
-                                ? "bg-leaf-100 text-leaf-800"
-                                : "bg-promo-light text-promo"
-                            }`}
+                            className={`inline-block text-[10px] font-bold px-1.5 py-0.2 rounded ${getPaymentStatusBadge(
+                              order.paymentStatus
+                            )}`}
                           >
                             {order.paymentStatus}
                           </span>
@@ -475,7 +454,7 @@ export default function OrderManagement() {
                         {/* Order Status */}
                         <td className="py-3 px-3 whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${getStatusBadge(
+                            className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${getAdminOrderStatusBadge(
                               order.status
                             )}`}
                           >
@@ -513,7 +492,7 @@ export default function OrderManagement() {
                     <div className="flex items-center justify-between">
                       <span className="font-mono font-bold text-xs text-leaf-800">{order.id}</span>
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${getStatusBadge(
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${getAdminOrderStatusBadge(
                           order.status
                         )}`}
                       >
@@ -550,7 +529,7 @@ export default function OrderManagement() {
                         <span>•</span>
                         <span
                           className={`font-bold ${
-                            order.paymentStatus === "Paid" ? "text-leaf-700" : "text-promo"
+                            order.paymentStatus === "Paid" ? "text-green-700" : "text-promo"
                           }`}
                         >
                           {order.paymentStatus}

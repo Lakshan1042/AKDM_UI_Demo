@@ -168,7 +168,7 @@ export default function HomePage() {
             <div className="flex items-center gap-2.5">
               <div className="relative">
                 <ShoppingBag className="w-5 h-5 text-white" />
-                <span className="absolute -top-1.5 -right-2 bg-promo text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow">
+                <span className="absolute -top-1.5 -right-2 bg-white text-orange-600 text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow">
                   {totalItems}
                 </span>
               </div>
