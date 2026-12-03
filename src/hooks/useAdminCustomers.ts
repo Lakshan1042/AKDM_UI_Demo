@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { AdminOrder, CustomerRewardClaim, CustomerSummary } from "@/types/admin";
+import { AdminOrder, ClaimedRewardItem, CustomerRewardClaim, CustomerSummary } from "@/types/admin";
 import { useAdminOrders } from "@/hooks/useAdminOrders";
 import { CUSTOMER_HISTORICAL_ORDERS } from "@/data/adminMockCustomerHistory";
 
@@ -11,6 +11,30 @@ const CLAIMS_EVENT = "akdm_customer_claims_updated";
 export const REWARD_REQUIRED_ORDERS = 15;
 export const REWARD_MIN_ORDER_AMOUNT = 500;
 export const REWARD_CLAIM_VALUE = 300;
+
+const DEFAULT_CLAIMS: Record<string, CustomerRewardClaim> = {
+  "9840144521": {
+    customerId: "9840144521",
+    items: [
+      {
+        productId: "prod-coffee-1",
+        productName: "Bru Instant Coffee Jar",
+        unit: "100 g",
+        price: 185,
+        quantity: 1,
+      },
+      {
+        productId: "prod-rice-1",
+        productName: "India Gate Feast Rozzana Basmati Rice",
+        unit: "1 kg",
+        price: 115,
+        quantity: 1,
+      },
+    ],
+    totalValue: 300,
+    claimedAt: "Today, 10:15 AM",
+  },
+};
 
 function normalizeCustomerKey(phone: string, fallbackName: string): string {
   const digits = phone.replace(/\D/g, "");
@@ -27,6 +51,9 @@ export function useAdminCustomers() {
       const saved = localStorage.getItem(CLAIMS_STORAGE_KEY);
       if (saved) {
         setClaims(JSON.parse(saved));
+      } else {
+        setClaims(DEFAULT_CLAIMS);
+        localStorage.setItem(CLAIMS_STORAGE_KEY, JSON.stringify(DEFAULT_CLAIMS));
       }
     } catch (e) {
       console.error("Error loading customer claims from localStorage", e);
@@ -114,12 +141,14 @@ export function useAdminCustomers() {
   }, [liveOrders, claims]);
 
   const claimReward = useCallback(
-    (customerId: string, productId: string, productName: string, productValue: number) => {
+    (customerId: string, items: ClaimedRewardItem[]) => {
+      const totalValue = items.reduce((sum, it) => sum + it.price * it.quantity, 0);
+      if (items.length === 0 || totalValue > REWARD_CLAIM_VALUE) return false;
+
       const newClaim: CustomerRewardClaim = {
         customerId,
-        productId,
-        productName,
-        productValue,
+        items,
+        totalValue,
         claimedAt: new Date().toLocaleString("en-IN", {
           day: "2-digit",
           month: "short",
@@ -129,6 +158,7 @@ export function useAdminCustomers() {
         }),
       };
       saveClaims({ ...claims, [customerId]: newClaim });
+      return true;
     },
     [claims, saveClaims]
   );

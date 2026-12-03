@@ -120,11 +120,18 @@ export interface AdminOrder {
   notes?: string;
 }
 
-export interface CustomerRewardClaim {
-  customerId: string;
+export interface ClaimedRewardItem {
   productId: string;
   productName: string;
-  productValue: number;
+  unit: string;
+  price: number;
+  quantity: number;
+}
+
+export interface CustomerRewardClaim {
+  customerId: string;
+  items: ClaimedRewardItem[];
+  totalValue: number;
   claimedAt: string;
 }
 

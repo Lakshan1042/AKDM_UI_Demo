@@ -26,18 +26,12 @@ type RewardFilter = "All" | "Eligible" | "Claimed" | "InProgress";
 type CustomerSort = "purchase-high" | "orders-high" | "qualifying-high" | "name-asc";
 
 export default function CustomerDetails() {
-  const { customers, claimReward } = useAdminCustomers();
+  const { customers } = useAdminCustomers();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [rewardFilter, setRewardFilter] = useState<RewardFilter>("All");
   const [sortBy, setSortBy] = useState<CustomerSort>("purchase-high");
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
-  };
 
   const summary = useMemo(() => {
     const totalCustomers = customers.length;
@@ -84,17 +78,6 @@ export default function CustomerDetails() {
     [customers, selectedCustomerId]
   );
 
-  const handleClaimReward = (
-    customerId: string,
-    productId: string,
-    productName: string,
-    productValue: number
-  ) => {
-    claimReward(customerId, productId, productName, productValue);
-    const customerName = customers.find((c) => c.id === customerId)?.name ?? "Customer";
-    showToast(`₹${REWARD_CLAIM_VALUE} reward claimed for ${customerName}: ${productName}`);
-  };
-
   const handleResetFilters = () => {
     setSearchQuery("");
     setRewardFilter("All");
@@ -103,13 +86,6 @@ export default function CustomerDetails() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed top-16 right-4 z-50 bg-charcoal text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-xl flex items-center gap-2 border border-borderNeutral/30 max-w-sm">
-          <CheckCircle2 className="w-4 h-4 text-green-400 shrink-0" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
 
       {/* 1. Header */}
       <div className="bg-white rounded-xl border border-borderNeutral p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -391,7 +367,7 @@ export default function CustomerDetails() {
                           {customer.claim ? (
                             <span className="inline-flex items-center gap-1 bg-blue-100 text-blue-800 border border-blue-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
                               <CheckCircle2 className="w-3 h-3" />
-                              <span>Claimed (₹{customer.claim.productValue})</span>
+                              <span>Claimed (₹{customer.claim.totalValue})</span>
                             </span>
                           ) : customer.isEligibleForReward ? (
                             <span className="inline-flex items-center gap-1 bg-green-100 text-green-800 border border-green-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
@@ -413,15 +389,15 @@ export default function CustomerDetails() {
                           <button
                             onClick={() => setSelectedCustomerId(customer.id)}
                             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition active:scale-95 shadow-2xs ${
-                              customer.isEligibleForReward && !customer.claim
-                                ? "bg-green-600 hover:bg-green-700 text-white"
+                              customer.claim
+                                ? "bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-200"
                                 : "border border-borderNeutral bg-white hover:bg-leaf hover:border-leaf hover:text-white text-charcoal"
                             }`}
                           >
-                            {customer.isEligibleForReward && !customer.claim ? (
+                            {customer.claim ? (
                               <>
-                                <Gift className="w-3.5 h-3.5" />
-                                <span>Claim ₹{REWARD_CLAIM_VALUE}</span>
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>Claimed</span>
                               </>
                             ) : (
                               <>
@@ -453,7 +429,7 @@ export default function CustomerDetails() {
                     </div>
                     {customer.claim ? (
                       <span className="bg-blue-100 text-blue-800 border border-blue-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                        Claimed ₹{customer.claim.productValue}
+                        Claimed ₹{customer.claim.totalValue}
                       </span>
                     ) : customer.isEligibleForReward ? (
                       <span className="bg-green-100 text-green-800 border border-green-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
@@ -501,7 +477,6 @@ export default function CustomerDetails() {
         isOpen={Boolean(selectedCustomer)}
         onClose={() => setSelectedCustomerId(null)}
         customer={selectedCustomer}
-        onClaimReward={handleClaimReward}
       />
     </div>
   );

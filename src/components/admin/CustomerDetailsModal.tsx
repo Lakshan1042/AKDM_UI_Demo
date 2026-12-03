@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React from "react";
 import { CustomerSummary } from "@/types/admin";
-import { useAdminProducts } from "@/hooks/useAdminProducts";
 import {
   REWARD_CLAIM_VALUE,
   REWARD_MIN_ORDER_AMOUNT,
@@ -26,29 +25,13 @@ interface CustomerDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
   customer: CustomerSummary | null;
-  onClaimReward: (
-    customerId: string,
-    productId: string,
-    productName: string,
-    productValue: number
-  ) => void;
 }
 
 export default function CustomerDetailsModal({
   isOpen,
   onClose,
   customer,
-  onClaimReward,
 }: CustomerDetailsModalProps) {
-  const { products } = useAdminProducts();
-  const [selectedProductId, setSelectedProductId] = useState<string>("");
-
-  const rewardProducts = useMemo(() => {
-    return products
-      .filter((p) => p.status === "Active" && p.sellingPrice <= REWARD_CLAIM_VALUE)
-      .sort((a, b) => b.sellingPrice - a.sellingPrice);
-  }, [products]);
-
   if (!isOpen || !customer) return null;
 
   const progressPct = Math.min(
@@ -56,18 +39,6 @@ export default function CustomerDetailsModal({
     Math.round((customer.qualifyingOrdersCount / REWARD_REQUIRED_ORDERS) * 100)
   );
   const remainingOrders = Math.max(0, REWARD_REQUIRED_ORDERS - customer.qualifyingOrdersCount);
-  const activeSelectionId = selectedProductId || rewardProducts[0]?.id || "";
-  const selectedProduct = rewardProducts.find((p) => p.id === activeSelectionId);
-
-  const handleClaim = () => {
-    if (!selectedProduct) return;
-    onClaimReward(
-      customer.id,
-      selectedProduct.id,
-      `${selectedProduct.name} (${selectedProduct.unit})`,
-      selectedProduct.sellingPrice
-    );
-  };
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-3 sm:p-4">
@@ -93,7 +64,7 @@ export default function CustomerDetailsModal({
                 {customer.claim ? (
                   <span className="inline-flex items-center gap-1 bg-blue-100 text-blue-800 border border-blue-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
                     <CheckCircle2 className="w-3 h-3" />
-                    <span>₹{REWARD_CLAIM_VALUE} Reward Claimed</span>
+                    <span>Claimed (₹{customer.claim.totalValue})</span>
                   </span>
                 ) : customer.isEligibleForReward ? (
                   <span className="inline-flex items-center gap-1 bg-green-100 text-green-800 border border-green-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
@@ -198,7 +169,7 @@ export default function CustomerDetailsModal({
             </div>
           </div>
 
-          {/* ₹300 Reward Claim Panel */}
+          {/* ₹300 Reward Claim Details */}
           <div
             className={`rounded-xl border p-4 ${
               customer.claim
@@ -208,69 +179,73 @@ export default function CustomerDetailsModal({
                 : "bg-cream border-borderNeutral"
             }`}
           >
-            <div className="flex items-start justify-between gap-3 flex-wrap">
-              <div className="flex items-start gap-2.5">
-                <div
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                    customer.claim
-                      ? "bg-blue-100 text-blue-700"
-                      : customer.isEligibleForReward
-                      ? "bg-green-100 text-green-700"
-                      : "bg-white text-charcoal-muted border border-borderNeutral"
-                  }`}
-                >
-                  <Gift className="w-4 h-4" />
-                </div>
-                <div>
+            <div className="flex items-start gap-2.5">
+              <div
+                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                  customer.claim
+                    ? "bg-blue-100 text-blue-700"
+                    : customer.isEligibleForReward
+                    ? "bg-green-100 text-green-700"
+                    : "bg-white text-charcoal-muted border border-borderNeutral"
+                }`}
+              >
+                <Gift className="w-4 h-4" />
+              </div>
+              <div className="flex-grow">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
                   <h4 className="font-bold text-xs sm:text-sm text-charcoal">
-                    ₹{REWARD_CLAIM_VALUE} Store Product Reward Eligibility
+                    ₹{REWARD_CLAIM_VALUE} Store Product Reward
                   </h4>
-                  {customer.claim ? (
-                    <p className="text-xs text-blue-800 mt-0.5">
-                      Claimed <strong>{customer.claim.productName}</strong> (Value: ₹
-                      {customer.claim.productValue}) on {customer.claim.claimedAt}.
-                    </p>
-                  ) : customer.isEligibleForReward ? (
-                    <p className="text-xs text-green-800 mt-0.5">
-                      Customer completed <strong>{customer.qualifyingOrdersCount} orders</strong> of
-                      ₹{REWARD_MIN_ORDER_AMOUNT}+ each (≥ {REWARD_REQUIRED_ORDERS}/{REWARD_REQUIRED_ORDERS}
-                      ) and is eligible to claim a product up to ₹{REWARD_CLAIM_VALUE}.
-                    </p>
-                  ) : (
-                    <p className="text-xs text-charcoal-muted mt-0.5">
-                      Requires {REWARD_REQUIRED_ORDERS} orders of ₹{REWARD_MIN_ORDER_AMOUNT}+ each.{" "}
-                      <strong>{remainingOrders}</strong> more qualifying order
-                      {remainingOrders === 1 ? "" : "s"} needed to unlock ₹{REWARD_CLAIM_VALUE}{" "}
-                      reward.
-                    </p>
+                  {customer.claim && (
+                    <span className="text-[11px] font-bold text-blue-800">
+                      Claimed on {customer.claim.claimedAt}
+                    </span>
                   )}
                 </div>
+
+                {customer.claim ? (
+                  <div className="mt-2.5 bg-white rounded-lg border border-blue-200 overflow-hidden">
+                    <div className="px-3 py-2 bg-blue-100/60 border-b border-blue-200 flex items-center justify-between text-[11px] font-bold text-blue-900">
+                      <span>Claimed Products ({customer.claim.items.length})</span>
+                      <span>
+                        Total: ₹{customer.claim.totalValue} / ₹{REWARD_CLAIM_VALUE}
+                      </span>
+                    </div>
+                    <div className="divide-y divide-borderNeutral/60">
+                      {customer.claim.items.map((item) => (
+                        <div
+                          key={item.productId}
+                          className="px-3 py-2 flex items-center justify-between text-xs"
+                        >
+                          <div>
+                            <span className="font-semibold text-charcoal">{item.productName}</span>
+                            <span className="text-charcoal-muted ml-1.5">
+                              ({item.unit}) × {item.quantity}
+                            </span>
+                          </div>
+                          <span className="font-bold text-charcoal">
+                            ₹{item.price * item.quantity}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : customer.isEligibleForReward ? (
+                  <p className="text-xs text-green-800 mt-0.5">
+                    Customer completed <strong>{customer.qualifyingOrdersCount} orders</strong> of
+                    ₹{REWARD_MIN_ORDER_AMOUNT}+ each and is eligible to claim products up to ₹
+                    {REWARD_CLAIM_VALUE} from the <strong>Customer Storefront</strong>.
+                  </p>
+                ) : (
+                  <p className="text-xs text-charcoal-muted mt-0.5">
+                    Requires {REWARD_REQUIRED_ORDERS} orders of ₹{REWARD_MIN_ORDER_AMOUNT}+ each.{" "}
+                    <strong>{remainingOrders}</strong> more qualifying order
+                    {remainingOrders === 1 ? "" : "s"} needed to unlock ₹{REWARD_CLAIM_VALUE}{" "}
+                    reward.
+                  </p>
+                )}
               </div>
             </div>
-
-            {customer.isEligibleForReward && !customer.claim && rewardProducts.length > 0 && (
-              <div className="mt-3 pt-3 border-t border-green-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                <select
-                  value={activeSelectionId}
-                  onChange={(e) => setSelectedProductId(e.target.value)}
-                  className="flex-grow px-3 py-2 rounded-lg bg-white border border-green-300 text-xs text-charcoal font-medium focus:outline-none focus:ring-2 focus:ring-green-500"
-                  aria-label="Select product up to ₹300 to claim"
-                >
-                  {rewardProducts.map((product) => (
-                    <option key={product.id} value={product.id}>
-                      {product.name} ({product.unit}) — ₹{product.sellingPrice}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  onClick={handleClaim}
-                  className="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-bold text-xs transition shadow-sm flex items-center justify-center gap-1.5 shrink-0 active:scale-95"
-                >
-                  <Gift className="w-3.5 h-3.5" />
-                  <span>Claim ₹{REWARD_CLAIM_VALUE} Product</span>
-                </button>
-              </div>
-            )}
           </div>
 
           {/* Customer Orders History */}

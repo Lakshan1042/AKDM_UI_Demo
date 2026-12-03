@@ -2,12 +2,13 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Search, User, Heart, ShoppingCart, Store, X, MapPin, ChevronDown, LayoutDashboard } from "lucide-react";
+import { Search, User, Heart, ShoppingCart, Store, X, MapPin, ChevronDown, LayoutDashboard, Gift } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useLoyalty } from "@/context/LoyaltyContext";
 import AccountModal from "./AccountModal";
 import WishlistDrawer from "./WishlistDrawer";
+import RewardClaimModal from "./RewardClaimModal";
 
 interface MainHeaderProps {
   searchQuery: string;
@@ -26,6 +27,7 @@ export default function MainHeader({
 
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
+  const [isRewardOpen, setIsRewardOpen] = useState(false);
 
   return (
     <>
@@ -95,6 +97,16 @@ export default function MainHeader({
 
             {/* Header Right Actions */}
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              {/* ₹300 Customer Reward Claim */}
+              <button
+                onClick={() => setIsRewardOpen(true)}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-green-100 hover:bg-green-200 border border-green-200 text-xs font-bold text-green-800 transition"
+                title="Claim ₹300 Store Reward"
+              >
+                <Gift className="w-3.5 h-3.5 text-green-700" />
+                <span className="hidden md:inline">₹300 Reward</span>
+              </button>
+
               {/* Admin Portal Demo Switcher */}
               <Link
                 href="/admin"
@@ -184,9 +196,10 @@ export default function MainHeader({
         </div>
       </header>
 
-      {/* Account and Wishlist Modals */}
+      {/* Account, Wishlist, and Reward Claim Modals */}
       <AccountModal isOpen={isAccountOpen} onClose={() => setIsAccountOpen(false)} />
       <WishlistDrawer isOpen={isWishlistOpen} onClose={() => setIsWishlistOpen(false)} />
+      <RewardClaimModal isOpen={isRewardOpen} onClose={() => setIsRewardOpen(false)} />
     </>
   );
 }
